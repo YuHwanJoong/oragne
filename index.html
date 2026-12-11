@@ -5,8 +5,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>ORANGE · HLE FAN COMMUNITY</title>
-<link rel="icon" type="image/png" href="./favicon.png">
-<link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="style.css">
+<link rel="icon" type="image/png" href="favicon.png">
 </head>
 <body>
 
@@ -44,6 +44,7 @@
 </header>
 
     <main class="container">
+<p id="connectionStatus" class="helper" role="status">서버 연결 중…</p>
 
         <!-- 트친 뽑기 -->
         <section id="draw" class="page active">
@@ -132,15 +133,7 @@
                 <textarea id="bio" maxlength="120"
                     placeholder="자유롭게 소개해 주세요!"></textarea>
 
-                <label for="password">삭제 비밀번호</label>
-
-                <input id="password" type="password"
-                    inputmode="numeric" pattern="[0-9]{4}"
-                    maxlength="4" placeholder="숫자 4자리" required>
-
-                <p class="helper">
-                    등록한 트친소를 수정하거나 삭제할 때 필요해요.
-                </p>
+                <p class="helper">등록한 브라우저에서만 수정하거나 삭제할 수 있어요. 브라우저 데이터를 지우면 권한을 잃을 수 있어요.</p>
 
                 <button type="submit" class="primary-btn">
                     등록하기
@@ -178,26 +171,7 @@
 
         <div class="talk-write-bottom">
 
-            <div class="talk-password">
-
-                <svg viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="1.6">
-                    <rect x="5" y="10" width="14" height="11" rx="3"/>
-                    <path d="M8 10V7a4 4 0 0 1 8 0v3"/>
-                </svg>
-
-                <input id="postPassword"
-                    type="password"
-                    inputmode="numeric"
-                    maxlength="4"
-                    pattern="[0-9]{4}"
-                    placeholder="삭제 비밀번호 4자리"
-                    autocomplete="off"
-                    required>
-
-            </div>
+            <span class="helper">작성한 브라우저에서 삭제할 수 있어요.</span>
 
             <button type="submit" class="talk-submit">
                 올리기
@@ -249,7 +223,7 @@
         </div>
 
         <p id="deleteDescription" class="sheet-description">
-            등록하신 아이디와 비밀번호를 입력해 주세요.
+            등록하신 X 아이디를 입력해 주세요.
         </p>
 
         <form id="deleteForm">
@@ -270,17 +244,7 @@
 
             </div>
 
-            <label for="deletePassword">
-                삭제 비밀번호
-            </label>
-
-            <input id="deletePassword"
-                type="password"
-                inputmode="numeric"
-                maxlength="4"
-                pattern="[0-9]{4}"
-                placeholder="숫자 4자리"
-                required>
+            
 
             <p id="deleteError"
                 class="sheet-error"
@@ -312,7 +276,7 @@
 
     <div id="toast" role="status"></div>
 
-    <script src="script.js"></script>
+    <script type="module" src="script.js?v=live1"></script>
 
 </body>
 </html>
