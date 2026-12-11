@@ -1336,15 +1336,65 @@ async function connect(){
 connect();
 
 
+
 // ===========================
 // 내 트친소 수정하기
 // ===========================
 
-$("editMember").addEventListener("click", () => {
+const editRegisterForm = $("registerForm");
+
+const editSubmitButton = editRegisterForm.querySelector(
+    'button[type="submit"]'
+);
+
+let editingMember = null;
+
+
+// 기존 트친소 불러오기
+
+function loadMemberForEdit(member) {
+
+    editingMember = member.username;
+
+    showPage("register");
+
+    $("username").value = member.username;
+    $("username").readOnly = true;
+
+    $("bio").value = member.bio || "";
+
+    selectedTags = [...(member.tags || [])];
+
+    renderRegisterTags();
+
+    $("bioCount").textContent =
+        `${$("bio").value.length} / 120`;
+
+    editSubmitButton.textContent = "수정 완료";
+
+    $("bio").focus({
+        preventScroll: true
+    });
+
+    toast("기존 트친소를 불러왔어요.");
+
+}
+
+
+// 수정하기 버튼 클릭
+
+document.addEventListener("click", event => {
+
+    if (!event.target.closest("#editMember")) return;
+
+    event.preventDefault();
 
     if (!uid || !membersReady) {
+
         toast("서버 연결을 확인해 주세요.");
+
         return;
+
     }
 
     const myMembers = members.filter(
@@ -1352,12 +1402,26 @@ $("editMember").addEventListener("click", () => {
     );
 
     if (myMembers.length === 0) {
-        toast("직접 등록한 트친소가 없어요.");
+
+        toast("이 브라우저에서 등록한 트친소가 없어요.");
+
         return;
+
     }
 
-    // 기존 수정 선택창 제거
-    document.getElementById("editOverlay")?.remove();
+    // 등록한 트친소가 한 개라면 바로 불러오기
+
+    if (myMembers.length === 1) {
+
+        loadMemberForEdit(myMembers[0]);
+
+        return;
+
+    }
+
+    // 여러 개라면 선택 팝업 표시
+
+    if ($("editOverlay")) return;
 
     const overlay = document.createElement("div");
 
@@ -1368,125 +1432,142 @@ $("editMember").addEventListener("click", () => {
         <div class="bottom-sheet"
             role="dialog"
             aria-modal="true"
-            aria-labelledby="editTitle">
+            aria-labelledby="editSheetTitle">
 
             <div class="sheet-handle"></div>
 
             <div class="sheet-header">
-                <h2 id="editTitle">내 트친소 수정하기</h2>
+
+                <h2 id="editSheetTitle">
+                    내 트친소 수정하기
+                </h2>
+
                 <button type="button"
                     class="sheet-close"
                     aria-label="닫기">×</button>
+
             </div>
 
             <p class="sheet-description">
                 수정할 트친소를 선택해 주세요.
             </p>
 
-            <div id="myMemberList"></div>
+            <div class="edit-member-list"></div>
 
         </div>
     `;
 
-    document.body.appendChild(overlay);
-    document.body.classList.add("sheet-open");
 
-    function closeEditSheet() {
+    // 팝업 닫기
 
-        overlay.classList.remove("show");
+    function closeEditOverlay() {
 
-        setTimeout(() => {
-            overlay.remove();
-            document.body.classList.remove("sheet-open");
-        }, 300);
+        overlay.remove();
+
+        document.body.classList.remove("sheet-open");
+
+        document.removeEventListener(
+            "keydown",
+            editEscape
+        );
+
+    }
+
+    function editEscape(event) {
+
+        if (event.key === "Escape") {
+
+            closeEditOverlay();
+
+        }
 
     }
 
     overlay.querySelector(".sheet-close")
-        .addEventListener("click", closeEditSheet);
+        .addEventListener("click", closeEditOverlay);
 
     overlay.addEventListener("click", event => {
+
         if (event.target === overlay) {
-            closeEditSheet();
+
+            closeEditOverlay();
+
         }
+
     });
+
+
+    // 내 트친소 목록 표시
 
     myMembers.forEach(member => {
 
         const button = document.createElement("button");
 
         button.type = "button";
+
         button.className = "secondary-btn";
 
-        button.style.width = "100%";
-        button.style.marginBottom = "10px";
+        button.style.cssText = `
+            display: block;
+            width: 100%;
+            margin-bottom: 10px;
+            padding: 14px;
+        `;
 
         button.textContent = "@" + member.username;
 
         button.addEventListener("click", () => {
 
-            showPage("register");
+            closeEditOverlay();
 
-            $("username").value = member.username;
-            $("username").readOnly = true;
-
-            $("bio").value = member.bio || "";
-
-            selectedTags = [...member.tags];
-
-            renderRegisterTags();
-
-            $("bioCount").textContent =
-                `${$("bio").value.length} / 120`;
-
-            const submitButton =
-                $("registerForm").querySelector(
-                    'button[type="submit"]'
-                );
-
-            submitButton.textContent = "수정 완료";
-
-            closeEditSheet();
-
-            toast("기존 트친소를 불러왔어요.");
+            loadMemberForEdit(member);
 
         });
 
-        overlay.querySelector("#myMemberList")
+        overlay.querySelector(".edit-member-list")
             .appendChild(button);
 
     });
 
-    requestAnimationFrame(() => {
-        overlay.classList.add("show");
-    });
+    document.body.appendChild(overlay);
+
+    document.body.classList.add("sheet-open");
+
+    document.addEventListener("keydown", editEscape);
+
+    void overlay.offsetWidth;
+
+    overlay.classList.add("show");
 
 });
 
 
-// 수정 완료 후 등록 화면 초기화
+// 수정 완료 후 입력창 초기화
 
-$("registerForm").addEventListener("reset", () => {
+editRegisterForm.addEventListener("reset", () => {
+
+    editingMember = null;
 
     $("username").readOnly = false;
 
-    $("registerForm")
-        .querySelector('button[type="submit"]')
-        .textContent = "등록하기";
+    editSubmitButton.textContent = "등록하기";
 
 });
 
 
-// 수정 모드에서 다른 메뉴로 이동하면 초기화
+// 수정 도중 다른 메뉴로 이동하면 초기화
 
 document.addEventListener("click", event => {
 
     const nav = event.target.closest("[data-page]");
 
-    if (nav && nav.dataset.page !== "register"
-        && $("username").readOnly) {
+    if (
+        nav &&
+        nav.dataset.page !== "register" &&
+        editingMember !== null
+    ) {
 
-        $("registerForm").reset();
+        editRegisterForm.reset();
 
         selectedTags = [];
 
@@ -1497,4 +1578,3 @@ document.addEventListener("click", event => {
     }
 
 });
-
