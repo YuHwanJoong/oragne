@@ -277,9 +277,7 @@ function showResult(member) {
             ${tags}
         </div>
 
-        <p>
-            ${escapeHTML(member.bio || "함께 응원해요!")}
-        </p>
+        <p class="result-bio">${escapeHTML(member.bio || "함께 응원해요!").trim()}</p>
 
         <a class="profile-link"
             href="https://x.com/${encodeURIComponent(member.username)}"
