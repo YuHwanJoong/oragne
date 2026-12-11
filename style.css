@@ -235,7 +235,12 @@ p {
 .draw-card p {
     color: var(--muted);
     font-size: 13px;
-    white-space: pre-wrap;
+    white-space: pre-line;
+    text-align: center;
+    width: 100%;
+    margin: 8px 0;
+    line-height: 1.8;
+    overflow-wrap: anywhere;
 }
 
 .result-card {
@@ -1315,3 +1320,14 @@ body.sheet-open {
 }
 #connectionStatus { text-align:right; margin:0 0 12px; }
 .talk-write-bottom > .helper, .talk-reply-bottom > .helper { flex:1; }
+/* 랜덤 뽑기 결과 가운데 정렬 */
+
+.draw-card {
+    text-align: center;
+    align-items: center;
+}
+
+.draw-card .tags {
+    justify-content: center;
+    width: 100%;
+}
