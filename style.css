@@ -1313,3 +1313,5 @@ body.sheet-open {
     color: var(--orange);
     text-decoration: underline;
 }
+#connectionStatus { text-align:right; margin:0 0 12px; }
+.talk-write-bottom > .helper, .talk-reply-bottom > .helper { flex:1; }
