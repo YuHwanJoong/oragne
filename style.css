@@ -1359,3 +1359,28 @@ body.sheet-open {
 .draw-card .profile-link {
     margin-top: 10px;
 }
+
+
+/* 트친소 수정 및 삭제 버튼 */
+
+.member-actions {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 15px;
+    margin: 20px 0;
+}
+
+.member-actions .text-btn {
+    margin: 0;
+    font-size: 12px;
+}
+
+.action-divider {
+    color: var(--border);
+    font-size: 12px;
+}
+
+.member-actions .text-btn:hover {
+    color: var(--orange);
+}
