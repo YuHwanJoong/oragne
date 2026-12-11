@@ -1331,3 +1331,31 @@ body.sheet-open {
     justify-content: center;
     width: 100%;
 }
+
+
+/* 뽑기 결과 자기소개 정렬 */
+
+.draw-card .result-bio {
+    width: 100%;
+    text-align: center !important;
+    white-space: pre-line !important;
+    margin: 4px 0 !important;
+    padding: 0 !important;
+    line-height: 1.7;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+}
+
+.draw-card.result-card {
+    gap: 8px;
+    padding: 28px 22px;
+}
+
+.draw-card .tags {
+    justify-content: center;
+    margin: 6px 0;
+}
+
+.draw-card .profile-link {
+    margin-top: 10px;
+}
