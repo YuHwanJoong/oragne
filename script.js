@@ -1334,3 +1334,167 @@ async function connect(){
  }catch(e){listenError(e);}
 }
 connect();
+
+
+// ===========================
+// 내 트친소 수정하기
+// ===========================
+
+$("editMember").addEventListener("click", () => {
+
+    if (!uid || !membersReady) {
+        toast("서버 연결을 확인해 주세요.");
+        return;
+    }
+
+    const myMembers = members.filter(
+        member => member.ownerId === uid
+    );
+
+    if (myMembers.length === 0) {
+        toast("직접 등록한 트친소가 없어요.");
+        return;
+    }
+
+    // 기존 수정 선택창 제거
+    document.getElementById("editOverlay")?.remove();
+
+    const overlay = document.createElement("div");
+
+    overlay.id = "editOverlay";
+    overlay.className = "sheet-overlay";
+
+    overlay.innerHTML = `
+        <div class="bottom-sheet"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="editTitle">
+
+            <div class="sheet-handle"></div>
+
+            <div class="sheet-header">
+                <h2 id="editTitle">내 트친소 수정하기</h2>
+                <button type="button"
+                    class="sheet-close"
+                    aria-label="닫기">×</button>
+            </div>
+
+            <p class="sheet-description">
+                수정할 트친소를 선택해 주세요.
+            </p>
+
+            <div id="myMemberList"></div>
+
+        </div>
+    `;
+
+    document.body.appendChild(overlay);
+    document.body.classList.add("sheet-open");
+
+    function closeEditSheet() {
+
+        overlay.classList.remove("show");
+
+        setTimeout(() => {
+            overlay.remove();
+            document.body.classList.remove("sheet-open");
+        }, 300);
+
+    }
+
+    overlay.querySelector(".sheet-close")
+        .addEventListener("click", closeEditSheet);
+
+    overlay.addEventListener("click", event => {
+        if (event.target === overlay) {
+            closeEditSheet();
+        }
+    });
+
+    myMembers.forEach(member => {
+
+        const button = document.createElement("button");
+
+        button.type = "button";
+        button.className = "secondary-btn";
+
+        button.style.width = "100%";
+        button.style.marginBottom = "10px";
+
+        button.textContent = "@" + member.username;
+
+        button.addEventListener("click", () => {
+
+            showPage("register");
+
+            $("username").value = member.username;
+            $("username").readOnly = true;
+
+            $("bio").value = member.bio || "";
+
+            selectedTags = [...member.tags];
+
+            renderRegisterTags();
+
+            $("bioCount").textContent =
+                `${$("bio").value.length} / 120`;
+
+            const submitButton =
+                $("registerForm").querySelector(
+                    'button[type="submit"]'
+                );
+
+            submitButton.textContent = "수정 완료";
+
+            closeEditSheet();
+
+            toast("기존 트친소를 불러왔어요.");
+
+        });
+
+        overlay.querySelector("#myMemberList")
+            .appendChild(button);
+
+    });
+
+    requestAnimationFrame(() => {
+        overlay.classList.add("show");
+    });
+
+});
+
+
+// 수정 완료 후 등록 화면 초기화
+
+$("registerForm").addEventListener("reset", () => {
+
+    $("username").readOnly = false;
+
+    $("registerForm")
+        .querySelector('button[type="submit"]')
+        .textContent = "등록하기";
+
+});
+
+
+// 수정 모드에서 다른 메뉴로 이동하면 초기화
+
+document.addEventListener("click", event => {
+
+    const nav = event.target.closest("[data-page]");
+
+    if (nav && nav.dataset.page !== "register"
+        && $("username").readOnly) {
+
+        $("registerForm").reset();
+
+        selectedTags = [];
+
+        renderRegisterTags();
+
+        $("bioCount").textContent = "0 / 120";
+
+    }
+
+});
+
