@@ -1,0 +1,318 @@
+
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ORANGE · HLE FAN COMMUNITY</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="header">
+    <div class="header-inner">
+
+        <div class="brand">
+            <a class="logo" href="#" data-page="draw">
+                ORANGE
+            </a>
+
+            <a class="creator"
+                href="https://x.com/9ureun"
+                target="_blank"
+                rel="noopener noreferrer">
+                제작자 : @9ureun
+            </a>
+        </div>
+
+        <nav>
+            <button class="nav-btn active" data-page="draw">
+                뽑기
+            </button>
+
+            <button class="nav-btn" data-page="register">
+                등록하기
+            </button>
+
+            <button class="nav-btn" data-page="board">
+                게시판
+            </button>
+        </nav>
+
+    </div>
+</header>
+
+    <main class="container">
+
+        <!-- 트친 뽑기 -->
+        <section id="draw" class="page active">
+
+            <div class="intro">
+                <span class="eyebrow">ORANGE MATCH</span>
+                <h1>오렌지<br>랜덤뽑기</h1>
+                <p>취향 맞는 사람 찾기</p>
+            </div>
+
+            <div class="filter-area">
+                <div class="filter-top">
+                    <span id="memberCount">등록된 트친 0명</span>
+                    <span>취향별 뽑기</span>
+                </div>
+                <div id="filters" class="tags"></div>
+            </div>
+
+            <div id="drawCard" class="draw-card">
+                <div class="avatar">?</div>
+                <h2>여기서 한 명이 나와요</h2>
+                <p>어떤 오렌지 친구를 만나게 될까요?</p>
+            </div>
+
+            <button id="drawBtn" class="primary-btn">
+                랜덤으로 뽑기
+            </button>
+
+            <div id="resultActions" class="button-row" hidden>
+                <button id="shareBtn" class="secondary-btn">
+                    X에 공유
+                </button>
+                <button class="secondary-btn" data-page="register">
+                    내 소개도 올리기
+                </button>
+            </div>
+
+            <p class="helper center">
+                X 아이디만 있으면 누구나 참여할 수 있어요.
+            </p>
+
+        </section>
+
+        <!-- 트친소 등록 -->
+        <section id="register" class="page">
+
+            <div class="intro">
+                <span class="eyebrow">JOIN ORANGE</span>
+                <h1>내 트친소 올리기</h1>
+                <p>새로운 오렌지 트친을 만나보세요.</p>
+            </div>
+
+            <form id="registerForm" class="panel">
+
+                <label for="username">X 아이디 <span class="required">필수</span></label>
+
+                <div class="input-prefix">
+                    <span>@</span>
+                    <input id="username" type="text"
+                        placeholder="아이디를 입력해 주세요"
+                        maxlength="15" required>
+                </div>
+
+                <div class="label-row">
+                    <label>취향 태그</label>
+                    <span id="tagCount">0 / 3</span>
+                </div>
+
+                <div id="presetTags" class="tags"></div>
+                <div id="selectedTags" class="tags"></div>
+
+                <div class="inline-input">
+                    <input id="customTag" type="text"
+                        maxlength="15" placeholder="직접 태그 입력">
+                    <button id="addTag" type="button" class="secondary-btn">
+                        + 추가
+                    </button>
+                </div>
+
+                <p class="helper">태그는 최대 3개까지 선택할 수 있어요.</p>
+
+                <div class="label-row">
+                    <label for="bio">한마디 소개</label>
+                    <span id="bioCount">0 / 120</span>
+                </div>
+
+                <textarea id="bio" maxlength="120"
+                    placeholder="자유롭게 소개해 주세요!"></textarea>
+
+                <label for="password">삭제 비밀번호</label>
+
+                <input id="password" type="password"
+                    inputmode="numeric" pattern="[0-9]{4}"
+                    maxlength="4" placeholder="숫자 4자리" required>
+
+                <p class="helper">
+                    등록한 트친소를 수정하거나 삭제할 때 필요해요.
+                </p>
+
+                <button type="submit" class="primary-btn">
+                    등록하기
+                </button>
+
+            </form>
+
+            <button id="deleteMember" class="text-btn">
+                내 트친소 삭제하기
+            </button>
+
+        </section>
+
+
+<!-- 게시판 화면 -->
+<section id="board" class="page">
+
+    <div class="intro">
+        <span class="eyebrow">ORANGE TALK</span>
+        <h1>오렌지 게시판</h1>
+        <p>자유롭게 작성해주세요</p>
+    </div>
+
+    <!-- 게시글 작성 -->
+    <form id="postForm" class="talk-write">
+
+        <textarea id="postContent"
+            maxlength="500"
+            placeholder="오렌지 친구들에게 이야기를 남겨보세요."
+            required></textarea>
+
+        <div class="talk-counter">
+            <span id="postCharCount">0</span> / 500
+        </div>
+
+        <div class="talk-write-bottom">
+
+            <div class="talk-password">
+
+                <svg viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.6">
+                    <rect x="5" y="10" width="14" height="11" rx="3"/>
+                    <path d="M8 10V7a4 4 0 0 1 8 0v3"/>
+                </svg>
+
+                <input id="postPassword"
+                    type="password"
+                    inputmode="numeric"
+                    maxlength="4"
+                    pattern="[0-9]{4}"
+                    placeholder="삭제 비밀번호 4자리"
+                    autocomplete="off"
+                    required>
+
+            </div>
+
+            <button type="submit" class="talk-submit">
+                올리기
+            </button>
+
+        </div>
+
+    </form>
+
+    <!-- 게시글 개수 -->
+    <div class="talk-heading">
+        <span>최근 이야기</span>
+        <span id="postCount">전체 0개</span>
+    </div>
+
+    <!-- 게시글 목록 -->
+    <div id="postList"></div>
+
+</section>
+
+    </main>
+
+    <footer>
+        <strong>ORANGE</strong>
+        <p>욕설 및 비방, 선수와 팬에 대한 공격을 금지합니다.</p>
+        <span>© 2027 ORANGE</span>
+    </footer>
+
+<!-- 트친소 삭제 하단 팝업 -->
+<!-- 삭제 하단 팝업 -->
+<div id="deleteOverlay" class="sheet-overlay" hidden>
+
+    <div class="bottom-sheet"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="deleteTitle">
+
+        <div class="sheet-handle"></div>
+
+        <div class="sheet-header">
+
+            <h2 id="deleteTitle">내 트친소 삭제하기</h2>
+
+            <button type="button"
+                id="closeDeleteSheet"
+                class="sheet-close"
+                aria-label="닫기">×</button>
+
+        </div>
+
+        <p id="deleteDescription" class="sheet-description">
+            등록하신 아이디와 비밀번호를 입력해 주세요.
+        </p>
+
+        <form id="deleteForm">
+
+            <div id="deleteUsernameArea">
+
+                <label for="deleteUsername">X 아이디</label>
+
+                <div class="input-prefix">
+                    <span>@</span>
+
+                    <input id="deleteUsername"
+                        type="text"
+                        maxlength="16"
+                        placeholder="아이디를 입력해 주세요">
+
+                </div>
+
+            </div>
+
+            <label for="deletePassword">
+                삭제 비밀번호
+            </label>
+
+            <input id="deletePassword"
+                type="password"
+                inputmode="numeric"
+                maxlength="4"
+                pattern="[0-9]{4}"
+                placeholder="숫자 4자리"
+                required>
+
+            <p id="deleteError"
+                class="sheet-error"
+                role="alert"></p>
+
+            <div id="deleteNotice" class="sheet-notice">
+                삭제된 트친소는 복구할 수 없어요.
+            </div>
+
+            <div class="sheet-buttons">
+
+                <button type="button"
+                    id="cancelDelete"
+                    class="secondary-btn">
+                    취소
+                </button>
+
+                <button type="submit" class="primary-btn">
+                    삭제하기
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+    <div id="toast" role="status"></div>
+
+    <script src="script.js"></script>
+
+</body>
+</html>
