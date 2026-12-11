@@ -583,8 +583,100 @@ function openDeleteSheet(type, postId = null, commentId = null) {
 
     const isMember = type === "member";
 
-    $("deleteUsernameArea").hidden = !isMember;
-    $("deleteUsername").required = isMember;
+   
+$("deleteUsernameArea").hidden = !isMember;
+
+const usernameInput = $("deleteUsername");
+
+usernameInput.required = false;
+usernameInput.value = "";
+
+usernameInput.parentElement.hidden = true;
+
+$("deleteUsernameArea")
+    .querySelector("label").hidden = true;
+
+// 기존 선택 목록 제거
+$("deleteMemberList")?.remove();
+
+const deleteSubmitButton =
+    $("deleteForm").querySelector(
+        'button[type="submit"]'
+    );
+
+deleteSubmitButton.disabled = false;
+
+if (isMember) {
+
+    const myMembers = members.filter(
+        member => member.ownerId === uid
+    );
+
+    const list = document.createElement("div");
+
+    list.id = "deleteMemberList";
+    list.className = "delete-member-list";
+
+    $("deleteUsernameArea").appendChild(list);
+
+    deleteSubmitButton.disabled = true;
+
+    if (myMembers.length === 0) {
+
+        const message = document.createElement("p");
+
+        message.className = "helper center";
+        message.textContent =
+            "이 브라우저에서 등록한 트친소가 없어요.";
+
+        list.appendChild(message);
+
+    }
+
+    myMembers.forEach(member => {
+
+        const button = document.createElement("button");
+
+        button.type = "button";
+        button.className = "delete-member-option";
+
+        button.textContent = "@" + member.username;
+
+        button.addEventListener("click", () => {
+
+            list.querySelectorAll(".delete-member-option")
+                .forEach(item => {
+
+                    item.classList.remove("selected");
+
+                    item.setAttribute(
+                        "aria-pressed", "false"
+                    );
+
+                });
+
+            button.classList.add("selected");
+
+            button.setAttribute(
+                "aria-pressed", "true"
+            );
+
+            usernameInput.value = member.username;
+
+            deleteSubmitButton.disabled = false;
+
+            $("deleteError").textContent = "";
+
+        });
+
+        button.setAttribute("aria-pressed", "false");
+
+        list.appendChild(button);
+
+    });
+
+}
+
 
     if (type === "member") {
 
@@ -592,7 +684,7 @@ function openDeleteSheet(type, postId = null, commentId = null) {
             "내 트친소 삭제하기";
 
         $("deleteDescription").textContent =
-            "등록하신 X 아이디를 입력해 주세요.";
+            "삭제할 트친소를 선택해 주세요.";
 
         $("deleteNotice").textContent =
             "삭제된 트친소는 복구할 수 없어요.";
