@@ -1384,3 +1384,52 @@ body.sheet-open {
 .member-actions .text-btn:hover {
     color: var(--orange);
 }
+/* 트친소 삭제 선택 목록 */
+
+.delete-member-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin: 15px 0;
+}
+
+.delete-member-option {
+    width: 100%;
+    padding: 14px 16px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: #ffffff;
+    color: var(--text);
+    font-size: 14px;
+    font-weight: 600;
+    text-align: left;
+
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.delete-member-option::before {
+    content: "";
+    width: 15px;
+    height: 15px;
+    border: 1px solid #d8c9bd;
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+
+.delete-member-option:hover {
+    border-color: var(--orange);
+}
+
+.delete-member-option.selected {
+    background: var(--orange-light);
+    border-color: var(--orange);
+    color: var(--orange);
+}
+
+.delete-member-option.selected::before {
+    background: var(--orange);
+    border-color: var(--orange);
+    box-shadow: inset 0 0 0 3px #ffffff;
+}
