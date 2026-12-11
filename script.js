@@ -1,3 +1,8 @@
+import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+import { getFirestore, collection, doc, addDoc, onSnapshot, runTransaction, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+const app=initializeApp({apiKey:"AIzaSyAumcY5rCTTte9KHLAq2-t_Y5DA9xsjIn0",authDomain:"orange-match.firebaseapp.com",projectId:"orange-match",storageBucket:"orange-match.firebasestorage.app",messagingSenderId:"388041091157",appId:"1:388041091157:web:f2488461f9ddd9e1e20cdc"});
+const auth=getAuth(app), db=getFirestore(app);
 
 const $ = id => document.getElementById(id);
 
@@ -22,24 +27,19 @@ const CATEGORIES = [
     "나눔"
 ];
 
-// 데이터 불러오기
-function loadData(key, fallback) {
-    try {
-        const value = localStorage.getItem(key);
-        const data = value ? JSON.parse(value) : fallback;
-
-        return Array.isArray(data) ? data : fallback;
-    } catch {
-        return fallback;
-    }
+let members = [], posts = [];
+let uid = null, membersReady = false, postsReady = false;
+const subscriptions = new Map();
+const pendingLikes = new Set();
+function report(error) { console.error(error); toast(error.code === 'permission-denied' ? '권한이 없거나 보안 규칙을 확인해야 해요.' : '연결 오류가 발생했어요. 다시 시도해 주세요.'); }
+function ready() { if (uid && membersReady && postsReady) return true; toast('서버 연결을 확인해 주세요.'); return false; }
+async function busy(form, task) {
+ const button = form.querySelector('button[type="submit"]');
+ if (button.disabled) return;
+ button.disabled = true;
+ try { await task(); } catch(e) { report(e); } finally { button.disabled = false; }
 }
 
-// 기존 가상 테스트 계정 제거
-let members = loadData("orange_members", []).filter(
-    member => !member.demo
-);
-
-let posts = loadData("orange_posts", []);
 
 let selectedTags = [];
 let activeFilter = "전체";
@@ -55,21 +55,7 @@ let sheetFrame;
 let deleteContext = null;
 let previousFocus = null;
 
-// 트친소 데이터 저장
-function saveMembers() {
-    localStorage.setItem(
-        "orange_members",
-        JSON.stringify(members)
-    );
-}
 
-// 게시판 데이터 저장
-function savePosts() {
-    localStorage.setItem(
-        "orange_posts",
-        JSON.stringify(posts)
-    );
-}
 
 // 사용자 입력 보호
 function escapeHTML(value) {
@@ -167,8 +153,7 @@ function showPage(page) {
     }
 
     if (page === "board") {
-        renderBoardFilters();
-        renderPosts();
+        refreshBoard();
     }
 
     window.scrollTo(0, 0);
@@ -311,7 +296,7 @@ function showResult(member) {
 
 $("drawBtn").addEventListener("click", () => {
 
-    if (isDrawing) return;
+    if (isDrawing || !ready()) return;
 
     let pool = activeFilter === "전체"
         ? [...members]
@@ -319,9 +304,11 @@ $("drawBtn").addEventListener("click", () => {
             member.tags.includes(activeFilter)
         );
 
+    pool = pool.filter(member => member.ownerId !== uid);
+
     if (pool.length === 0) {
 
-        toast("아직 등록된 트친이 없어요.");
+        toast("아직 뽑을 수 있는 다른 트친이 없어요.");
 
         return;
 
@@ -555,91 +542,25 @@ $("bio").addEventListener("input", () => {
 // 트친소 등록 및 수정
 // ===========================
 
-$("registerForm").addEventListener("submit", event => {
-
-    event.preventDefault();
-
-    const username = $("username").value
-        .trim()
-        .replace(/^@/, "")
-        .toLowerCase();
-
-    const bio = $("bio").value.trim();
-    const password = $("password").value;
-
-    if (!validUsername(username)) {
-
-        toast("X 아이디를 정확하게 입력해 주세요.");
-
-        return;
-
-    }
-
-    if (!validPassword(password)) {
-
-        toast("비밀번호는 숫자 4자리로 입력해 주세요.");
-
-        return;
-
-    }
-
-    const existing = members.findIndex(
-        member => member.username === username
-    );
-
-    if (existing !== -1) {
-
-        if (members[existing].password !== password) {
-
-            toast("이미 등록된 아이디입니다. 비밀번호를 확인해 주세요.");
-
-            return;
-
-        }
-
-    }
-
-    const data = {
-        username,
-        tags: [...selectedTags],
-        bio,
-        password
-    };
-
-    if (existing !== -1) {
-
-        members[existing] = data;
-
-    } else {
-
-        members.push(data);
-
-    }
-
-    saveMembers();
-
-    event.target.reset();
-
-    selectedTags = [];
-
-    renderRegisterTags();
-
-    $("bioCount").textContent = "0 / 120";
-
-    activeFilter = "전체";
-
-    resetDraw();
-
-    toast(
-        existing !== -1
-            ? "트친소가 수정되었습니다!"
-            : "트친소가 등록되었습니다!"
-    );
-
-    showPage("draw");
-
+$("registerForm").addEventListener("submit", async event => {
+ event.preventDefault(); if (!ready()) return;
+ const username = $("username").value.trim().replace(/^@/, '').toLowerCase();
+ const bio = $("bio").value.trim(), tags = [...selectedTags];
+ if (!validUsername(username)) return toast('X 아이디를 정확하게 입력해 주세요.');
+ await busy(event.target, async () => {
+  const ref = doc(db, 'members', username);
+  const updated = await runTransaction(db, async tx => {
+   const old = await tx.get(ref);
+   if (old.exists()) {
+    if (old.data().ownerId !== uid) throw new Error('이미 등록된 아이디예요.');
+    tx.update(ref, {tags,bio}); return true;
+   }
+   tx.set(ref, {username,tags,bio,ownerId:uid,createdAt:serverTimestamp()}); return false;
+  }).catch(e => { if (e.message === '이미 등록된 아이디예요.') { toast(e.message); return null; } throw e; });
+  if (updated === null) return;
+  event.target.reset(); selectedTags=[]; renderRegisterTags(); $('bioCount').textContent='0 / 120'; activeFilter='전체'; resetDraw(); showPage('draw'); toast(updated ? '트친소가 수정되었습니다!' : '트친소가 등록되었습니다!');
+ });
 });
-
 
 // ===========================
 // 하단 삭제 팝업
@@ -673,7 +594,7 @@ function openDeleteSheet(type, postId = null, commentId = null) {
             "내 트친소 삭제하기";
 
         $("deleteDescription").textContent =
-            "등록하신 아이디와 비밀번호를 입력해 주세요.";
+            "등록하신 X 아이디를 입력해 주세요.";
 
         $("deleteNotice").textContent =
             "삭제된 트친소는 복구할 수 없어요.";
@@ -684,7 +605,7 @@ function openDeleteSheet(type, postId = null, commentId = null) {
             "게시글 삭제하기";
 
         $("deleteDescription").textContent =
-            "게시글을 작성할 때 입력한 비밀번호를 입력해 주세요.";
+            "본인이 작성한 게시글을 삭제할까요?";
 
         $("deleteNotice").textContent =
             "삭제된 게시글은 복구할 수 없어요.";
@@ -695,7 +616,7 @@ function openDeleteSheet(type, postId = null, commentId = null) {
             "댓글 삭제하기";
 
         $("deleteDescription").textContent =
-            "댓글을 작성할 때 입력한 비밀번호를 입력해 주세요.";
+            "본인이 작성한 댓글을 삭제할까요?";
 
         $("deleteNotice").textContent =
             "삭제된 댓글은 복구할 수 없어요.";
@@ -829,165 +750,28 @@ document.addEventListener("keydown", event => {
 // 실제 삭제 처리
 // ===========================
 
-$("deleteForm").addEventListener("submit", event => {
-
-    event.preventDefault();
-
-    if (!deleteContext) return;
-
-    const password = $("deletePassword").value;
-    const error = $("deleteError");
-
-    error.textContent = "";
-
-    if (!validPassword(password)) {
-
-        error.textContent =
-            "비밀번호는 숫자 4자리로 입력해 주세요.";
-
-        return;
-
-    }
-
-    // 트친소 삭제
-    if (deleteContext.type === "member") {
-
-        const username = $("deleteUsername").value
-            .trim()
-            .replace(/^@/, "")
-            .toLowerCase();
-
-        if (!validUsername(username)) {
-
-            error.textContent =
-                "X 아이디를 정확하게 입력해 주세요.";
-
-            return;
-
-        }
-
-        const member = members.find(
-            item => item.username === username
-        );
-
-        if (!member) {
-
-            error.textContent =
-                "등록된 아이디를 찾을 수 없어요.";
-
-            return;
-
-        }
-
-        if (password !== member.password) {
-
-            error.textContent =
-                "비밀번호가 일치하지 않아요.";
-
-            return;
-
-        }
-
-        members = members.filter(
-            item => item.username !== username
-        );
-
-        saveMembers();
-
-        resetDraw();
-        renderFilters();
-
-        closeDeleteSheet();
-
-        toast("트친소가 삭제되었습니다.");
-
-        return;
-
-    }
-
-    const post = posts.find(
-        item => item.id === deleteContext.postId
-    );
-
-    if (!post) {
-
-        error.textContent =
-            "게시글을 찾을 수 없어요.";
-
-        return;
-
-    }
-
-    // 게시글 삭제
-    if (deleteContext.type === "post") {
-
-        if (password !== post.password) {
-
-            error.textContent =
-                "비밀번호가 일치하지 않아요.";
-
-            return;
-
-        }
-
-        posts = posts.filter(
-            item => item.id !== post.id
-        );
-
-        openedComments.delete(post.id);
-
-        savePosts();
-        renderPosts();
-
-        closeDeleteSheet();
-
-        toast("게시글이 삭제되었습니다.");
-
-        return;
-
-    }
-
-    // 댓글 삭제
-    if (deleteContext.type === "comment") {
-
-        const comment = post.comments.find(
-            item => item.id === deleteContext.commentId
-        );
-
-        if (!comment) {
-
-            error.textContent =
-                "댓글을 찾을 수 없어요.";
-
-            return;
-
-        }
-
-        if (password !== comment.password) {
-
-            error.textContent =
-                "비밀번호가 일치하지 않아요.";
-
-            return;
-
-        }
-
-        post.comments = post.comments.filter(
-            item => item.id !== comment.id
-        );
-
-        savePosts();
-        renderPosts();
-
-        closeDeleteSheet();
-
-        toast("댓글이 삭제되었습니다.");
-
-    }
-
+$("deleteForm").addEventListener("submit", async event => {
+ event.preventDefault(); if (!deleteContext || !ready()) return;
+ const ctx = {...deleteContext}; const error = $('deleteError'); error.textContent='';
+ await busy(event.target, async () => {
+  let ref;
+  if (ctx.type === 'member') {
+   const name = $('deleteUsername').value.trim().replace(/^@/,'').toLowerCase();
+   if (!validUsername(name)) { error.textContent='X 아이디를 정확하게 입력해 주세요.'; return; }
+   ref = doc(db,'members',name);
+  } else if(ctx.type==='post') ref=doc(db,'posts',ctx.postId);
+  else ref=doc(db,'posts',ctx.postId,'comments',ctx.commentId);
+  try {
+   await runTransaction(db, async tx => {
+    const snap=await tx.get(ref);
+    if (!snap.exists()) throw new Error('이미 삭제되었거나 찾을 수 없어요.');
+    if (snap.data().ownerId!==uid) throw new Error('작성한 브라우저에서만 삭제할 수 있어요.');
+    tx.delete(ref);
+   });
+  } catch(e) { error.textContent=e.code ? '삭제 권한 또는 연결을 확인해 주세요.' : e.message; return; }
+  closeDeleteSheet(); toast('삭제되었습니다.');
+ });
 });
-
-
 
 // ===========================
 // ORANGE TALK 게시판
@@ -1188,70 +972,15 @@ $("postContent").addEventListener("input", () => {
 // 게시글 등록
 // ===========================
 
-$("postForm").addEventListener("submit", event => {
-
-    event.preventDefault();
-
-    const content = $("postContent").value.trim();
-
-    const password = $("postPassword").value;
-
-    if (!content) {
-
-        toast("이야기를 입력해 주세요.");
-
-        return;
-
-    }
-
-    if (content.length > 500) {
-
-        toast("이야기는 최대 500자까지 작성할 수 있어요.");
-
-        return;
-
-    }
-
-    if (!validPassword(password)) {
-
-        toast("비밀번호는 숫자 4자리로 입력해 주세요.");
-
-        return;
-
-    }
-
-    posts.unshift({
-
-        id: makeId(),
-
-        nickname: "익명 오렌지",
-
-        content,
-
-        password,
-
-        date: Date.now(),
-
-        likes: 0,
-
-        liked: false,
-
-        comments: []
-
-    });
-
-    savePosts();
-
-    event.target.reset();
-
-    $("postCharCount").textContent = "0";
-
-    renderPosts();
-
-    toast("새로운 이야기가 등록되었습니다.");
-
+$("postForm").addEventListener("submit", async event => {
+ event.preventDefault(); if(!ready()) return;
+ const content=$('postContent').value.trim();
+ if(!content || content.length>500) return toast('1~500자로 입력해 주세요.');
+ await busy(event.target, async()=>{
+  await addDoc(collection(db,'posts'),{ownerId:uid,content,createdAt:serverTimestamp()});
+  event.target.reset(); $('postCharCount').textContent='0'; toast('새로운 이야기가 등록되었습니다.');
+ });
 });
-
 
 // ===========================
 // 댓글 화면
@@ -1292,7 +1021,7 @@ function renderComments(post) {
 
                 <button type="button"
                     class="talk-action talk-delete"
-                    data-action="delete-comment"
+                    data-action="delete-comment" ${comment.ownerId === uid ? "" : "hidden"}
                     data-comment-id="${escapeHTML(comment.id)}">
 
                     ${trashIcon()}
@@ -1403,7 +1132,7 @@ function renderPosts() {
 
                 <button type="button"
                     class="talk-action talk-delete"
-                    data-action="delete">
+                    data-action="delete" ${post.ownerId === uid ? "" : "hidden"}>
 
                     ${trashIcon()}
 
@@ -1433,20 +1162,7 @@ function renderPosts() {
 
                     <div class="talk-reply-bottom">
 
-                        <div class="talk-password">
-
-                            ${lockIcon()}
-
-                            <input name="password"
-                                type="password"
-                                inputmode="numeric"
-                                pattern="[0-9]{4}"
-                                maxlength="4"
-                                placeholder="삭제 비밀번호 4자리"
-                                autocomplete="off"
-                                required>
-
-                        </div>
+                        <span class="helper">작성한 브라우저에서 삭제할 수 있어요.</span>
 
                         <button type="submit"
                             class="talk-submit">
@@ -1472,7 +1188,7 @@ function renderPosts() {
 // 게시판 버튼 기능
 // ===========================
 
-$("postList").addEventListener("click", event => {
+$("postList").addEventListener("click", async event => {
 
     const button = event.target.closest("[data-action]");
 
@@ -1492,32 +1208,16 @@ $("postList").addEventListener("click", event => {
     // 좋아요
 
     if (action === "like") {
-
-        post.liked = !post.liked;
-
-        post.likes = Math.max(
-            0,
-            (Number(post.likes) || 0) +
-            (post.liked ? 1 : -1)
-        );
-
-        savePosts();
-
-        button.classList.toggle(
-            "liked",
-            post.liked
-        );
-
-        button.setAttribute(
-            "aria-pressed",
-            String(post.liked)
-        );
-
-        button.querySelector("span").textContent =
-            post.likes;
-
-        return;
-
+      if (!ready() || pendingLikes.has(post.id)) return;
+      pendingLikes.add(post.id);
+      try {
+        const ref=doc(db,'posts',post.id,'likes',uid);
+        await runTransaction(db,async tx=>{
+          const old=await tx.get(ref);
+          if(old.exists()) tx.delete(ref); else tx.set(ref,{createdAt:serverTimestamp()});
+        });
+      } catch(e){report(e);} finally {pendingLikes.delete(post.id);}
+      return;
     }
 
 
@@ -1585,95 +1285,54 @@ $("postList").addEventListener("click", event => {
 // 댓글 등록
 // ===========================
 
-$("postList").addEventListener("submit", event => {
-
-    if (!event.target.matches(".comment-form")) {
-        return;
-    }
-
-    event.preventDefault();
-
-    const form = event.target;
-
-    const article = form.closest(".talk-post");
-
-    const post = posts.find(
-        item => item.id === article.dataset.id
-    );
-
-    if (!post) return;
-
-    const data = new FormData(form);
-
-    const content = String(
-        data.get("content") || ""
-    ).trim();
-
-    const password = String(
-        data.get("password") || ""
-    );
-
-    if (!content) {
-
-        toast("댓글 내용을 입력해 주세요.");
-
-        return;
-
-    }
-
-    if (content.length > 300) {
-
-        toast("댓글은 최대 300자까지 작성할 수 있어요.");
-
-        return;
-
-    }
-
-    if (!validPassword(password)) {
-
-        toast("비밀번호는 숫자 4자리로 입력해 주세요.");
-
-        return;
-
-    }
-
-    if (!Array.isArray(post.comments)) {
-
-        post.comments = [];
-
-    }
-
-    post.comments.push({
-
-        id: makeId(),
-
-        nickname: "익명 오렌지",
-
-        content,
-
-        password,
-
-        date: Date.now()
-
-    });
-
-    openedComments.add(post.id);
-
-    savePosts();
-
-    renderPosts();
-
-    toast("댓글이 등록되었습니다.");
-
+$("postList").addEventListener("submit", async event => {
+ if(!event.target.matches('.comment-form')) return;
+ event.preventDefault(); if(!ready()) return;
+ const form=event.target, id=form.closest('.talk-post').dataset.id;
+ const content=form.elements.content.value.trim();
+ if(!content || content.length>300) return toast('댓글은 1~300자로 입력해 주세요.');
+ await busy(form,async()=>{
+  await addDoc(collection(db,'posts',id,'comments'),{ownerId:uid,content,createdAt:serverTimestamp()});
+  form.reset(); const current=[...document.querySelectorAll('.talk-post')].find(x=>x.dataset.id===id); if(current && current.querySelector('textarea').value===content) current.querySelector('textarea').value=''; toast('댓글이 등록되었습니다.');
+ });
 });
-
 
 // ===========================
 // 사이트 최초 실행
 // ===========================
 
-saveMembers();
-
-renderFilters();
-renderRegisterTags();
-renderPosts();
+renderRegisterTags(); renderFilters(); renderPosts();
+$('memberCount').textContent='서버 연결 중…'; $('postCount').textContent='서버 연결 중…';
+function refreshBoard(){
+ const drafts=new Map([...document.querySelectorAll('.talk-post')].map(el=>[el.dataset.id,el.querySelector('textarea')?.value || '']));
+ const focused=document.activeElement; const focusId=focused?.matches('.comment-form textarea') ? focused.closest('.talk-post').dataset.id : null;
+ const pos=focusId ? [focused.selectionStart,focused.selectionEnd] : null;
+ renderPosts();
+ for(const el of document.querySelectorAll('.talk-post')) { const t=el.querySelector('textarea'); if(t) {t.value=drafts.get(el.dataset.id)||''; if(el.dataset.id===focusId){t.focus({preventScroll:true});t.setSelectionRange(...pos);}} }
+}
+function listenError(e){report(e); $('connectionStatus').textContent='서버 연결 오류 · 새로고침 후 다시 시도해 주세요.';}
+function status(){if(membersReady&&postsReady) $('connectionStatus').textContent='실시간 연결됨';}
+function millis(t){return t?.toMillis?.() ?? Date.now();}
+async function connect(){
+ try {
+  await auth.authStateReady(); uid=(auth.currentUser || (await signInAnonymously(auth)).user).uid;
+  onSnapshot(collection(db,'members'), snap=>{
+   members=snap.docs.map(d=>({...d.data(),username:d.id})).filter(m=>validUsername(m.username)).map(m=>({...m,tags:Array.isArray(m.tags)?m.tags.filter(t=>typeof t==='string'):[],bio:typeof m.bio==='string'?m.bio:''}));
+   membersReady=true; renderFilters(); if(currentMember&&!members.some(m=>m.username===currentMember.username)) resetDraw(); status();
+  },listenError);
+  onSnapshot(collection(db,'posts'),snap=>{
+   const previous=new Map(posts.map(p=>[p.id,p]));
+   posts=snap.docs.map(d=>{const data=d.data(), old=previous.get(d.id);return {...data,id:d.id,date:millis(data.createdAt),comments:old?.comments||[],likes:old?.likes||0,liked:old?.liked||false};}).sort((a,b)=>b.date-a.date);
+   const ids=new Set(posts.map(p=>p.id));
+   for(const [id,stops] of subscriptions) if(!ids.has(id)){stops.forEach(stop=>stop());subscriptions.delete(id);openedComments.delete(id);}
+   for(const p of posts) if(!subscriptions.has(p.id)){
+    const id=p.id;
+    const stopComments=onSnapshot(collection(db,'posts',id,'comments'),ss=>{const row=posts.find(p=>p.id===id);if(!row)return;row.comments=ss.docs.map(d=>({...d.data(),id:d.id,date:millis(d.data().createdAt)})).sort((a,b)=>a.date-b.date);refreshBoard();},listenError);
+    const stopLikes=onSnapshot(collection(db,'posts',id,'likes'),ss=>{const row=posts.find(p=>p.id===id);if(!row)return;row.likes=ss.size;row.liked=ss.docs.some(d=>d.id===uid);refreshBoard();},listenError);
+    subscriptions.set(id,[stopComments,stopLikes]);
+   }
+   postsReady=true; refreshBoard();status();
+  },listenError);
+ }catch(e){listenError(e);}
+}
+connect();
