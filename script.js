@@ -172,61 +172,264 @@ document.addEventListener("click", event => {
 });
 
 
+
 // ===========================
 // 랜덤 뽑기 해시태그
 // ===========================
 
-function renderFilters() {
+let customFilterOpen = false;
 
-    const tags = [
-        ...new Set([
-            "전체",
-            ...PRESET_TAGS,
-            ...members.flatMap(member => member.tags || [])
-        ])
-    ];
+// 대소문자 및 앞뒤 공백 통일
+function normalizeTag(tag) {
+    return String(tag ?? "")
+        .trim()
+        .replace(/^#+/, "")
+        .toLowerCase();
+}
 
-    if (!tags.includes(activeFilter)) {
-        activeFilter = "전체";
-    }
+// 해당 태그를 등록했는지 확인
+function hasFilterTag(member, tag) {
 
-    $("filters").innerHTML = "";
+    return (member.tags || []).some(
+        item =>
+            normalizeTag(item) === normalizeTag(tag)
+    );
 
-    tags.forEach(tag => {
+}
 
-        const button = document.createElement("button");
+// 사용자 추가 태그 집계
+function getCustomFilterTags() {
 
-        button.type = "button";
-        button.textContent = tag;
+    const basicTags = new Set(
+        ["전체", ...PRESET_TAGS].map(normalizeTag)
+    );
 
-        button.className =
-            "tag" + (activeFilter === tag ? " active" : "");
+    const tagMap = new Map();
 
-        button.addEventListener("click", () => {
+    members.forEach(member => {
 
-            if (isDrawing) return;
+        const counted = new Set();
 
-            activeFilter = tag;
+        (member.tags || []).forEach(rawTag => {
 
-            resetDraw();
-            renderFilters();
+            const tag = String(rawTag)
+                .trim()
+                .replace(/^#+/, "");
+
+            const key = normalizeTag(tag);
+
+            if (
+                !key ||
+                basicTags.has(key) ||
+                counted.has(key)
+            ) return;
+
+            counted.add(key);
+
+            if (!tagMap.has(key)) {
+
+                tagMap.set(key, {
+                    tag: /^[a-zA-Z]+$/.test(tag)
+                        ? tag.toUpperCase()
+                        : tag,
+                    count: 0
+                });
+
+            }
+
+            tagMap.get(key).count++;
 
         });
 
-        $("filters").appendChild(button);
+    });
+
+    return [...tagMap.values()].sort(
+        (a, b) =>
+            b.count - a.count ||
+            a.tag.localeCompare(b.tag, "ko")
+    );
+
+}
+
+
+// 태그 버튼 생성
+function createFilterButton(tag, count = null) {
+
+    const button = document.createElement("button");
+
+    button.type = "button";
+
+    const selected =
+        normalizeTag(activeFilter) === normalizeTag(tag);
+
+    button.className =
+        "tag" + (selected ? " active" : "");
+
+    button.setAttribute(
+        "aria-pressed",
+        String(selected)
+    );
+
+    const name = document.createElement("span");
+
+    name.textContent = tag;
+
+    button.appendChild(name);
+
+    if (count !== null) {
+
+        const number = document.createElement("span");
+
+        number.className = "custom-tag-count";
+
+        number.textContent = `${count}명`;
+
+        button.appendChild(number);
+
+    }
+
+    button.addEventListener("click", () => {
+
+        if (isDrawing) return;
+
+        activeFilter = tag;
+
+        resetDraw();
+        renderFilters();
 
     });
 
+    return button;
+
+}
+
+
+// 사용자 추가 태그 검색 결과
+function renderCustomFilters() {
+
+    const query = normalizeTag(
+        $("customFilterSearch").value
+    );
+
+    const tags = getCustomFilterTags();
+
+    const filtered = tags.filter(
+        item =>
+            normalizeTag(item.tag).includes(query)
+    );
+
+    $("customFilters").replaceChildren();
+
+    filtered.forEach(item => {
+
+        $("customFilters").appendChild(
+            createFilterButton(item.tag, item.count)
+        );
+
+    });
+
+    $("customFilterEmpty").hidden =
+        filtered.length > 0;
+
+}
+
+
+// 전체 태그 화면 표시
+function renderFilters() {
+
+    const basicTags = ["전체", ...PRESET_TAGS];
+
+    const customTags = getCustomFilterTags();
+
+    const allTags = [
+        ...basicTags,
+        ...customTags.map(item => item.tag)
+    ];
+
+    const validTag = allTags.find(
+        tag =>
+            normalizeTag(tag) ===
+            normalizeTag(activeFilter)
+    );
+
+    activeFilter = validTag || "전체";
+
+    // 기본 태그
+    $("filters").replaceChildren();
+
+    basicTags.forEach(tag => {
+
+        $("filters").appendChild(
+            createFilterButton(tag)
+        );
+
+    });
+
+    // 추가 태그 영역
+    $("customFilterSection").hidden =
+        customTags.length === 0;
+
+    // 추가 태그가 선택된 경우 펼쳐두기
+    if (
+        customTags.some(
+            item =>
+                normalizeTag(item.tag) ===
+                normalizeTag(activeFilter)
+        )
+    ) {
+
+        customFilterOpen = true;
+
+    }
+
+    $("customFilterBody").hidden =
+        !customFilterOpen;
+
+    $("customFilterToggle").setAttribute(
+        "aria-expanded",
+        String(customFilterOpen)
+    );
+
+    $("customFilterTitle").textContent =
+        `오렌지들이 추가한 태그 (${customTags.length})`;
+
+    renderCustomFilters();
+
+    // 선택한 태그 등록 인원
     const count = activeFilter === "전체"
         ? members.length
-        : members.filter(member =>
-            member.tags.includes(activeFilter)
+        : members.filter(
+            member => hasFilterTag(member, activeFilter)
         ).length;
 
     $("memberCount").textContent =
         `등록된 트친 ${count}명`;
 
 }
+
+
+// 추가 태그 펼치기 및 접기
+$("customFilterToggle").addEventListener("click", () => {
+
+    customFilterOpen = !customFilterOpen;
+
+    $("customFilterBody").hidden =
+        !customFilterOpen;
+
+    $("customFilterToggle").setAttribute(
+        "aria-expanded",
+        String(customFilterOpen)
+    );
+
+});
+
+
+// 태그 실시간 검색
+$("customFilterSearch").addEventListener(
+    "input",
+    renderCustomFilters
+);
+
 
 
 // ===========================
@@ -299,7 +502,7 @@ $("drawBtn").addEventListener("click", () => {
     let pool = activeFilter === "전체"
         ? [...members]
         : members.filter(member =>
-            member.tags.includes(activeFilter)
+            hasFilterTag(member, activeFilter)
         );
 
     pool = pool.filter(member => member.ownerId !== uid);
