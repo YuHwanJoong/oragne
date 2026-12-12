@@ -1145,9 +1145,7 @@ function renderComments(post) {
 
                 </div>
 
-                <p class="talk-content">
-                    ${escapeHTML(comment.content)}
-                </p>
+                <p class="talk-content">${escapeHTML(comment.content)}</p>
 
             </div>
 
