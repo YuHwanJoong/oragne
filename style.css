@@ -626,19 +626,35 @@ footer span {
 
 .sheet-close {
     position: absolute;
+    top: 50%;
     right: 0;
+    transform: translateY(-50%);
+
     width: 30px;
     height: 30px;
+    padding: 0;
+    margin: 0;
+
     border: none;
     border-radius: 50%;
     background: #f4efeb;
     color: #99887e;
-    font-size: 22px;
-    display: grid;
-    place-items: center;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    font-size: 0;
     line-height: 1;
+    cursor: pointer;
 }
 
+.sheet-close::before {
+    content: "×";
+    font-size: 22px;
+    line-height: 1;
+    font-weight: 400;
+}
 .sheet-close:hover {
     background: var(--orange-light);
     color: var(--orange);
