@@ -397,3 +397,166 @@ footer a {
 .admin-inquiry-wrapper .item-actions {
     flex-wrap: wrap;
 }
+
+
+/* ==========================
+   관리자 문의 답변 팝업
+   ========================== */
+
+.reply-modal-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 99999;
+    background: rgba(40, 28, 20, 0.4);
+    backdrop-filter: blur(3px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+
+.reply-modal {
+    width: 100%;
+    max-width: 440px;
+    max-height: 90vh;
+    overflow-y: auto;
+    padding: 26px;
+    background: #ffffff;
+    border: 1px solid #eee2d8;
+    border-radius: 20px;
+    box-shadow: 0 15px 60px rgba(0, 0, 0, 0.12);
+    font-family: 'Pretendard', sans-serif;
+}
+
+.reply-modal-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.reply-modal-top span {
+    color: #f47732;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1px;
+}
+
+.reply-modal-close {
+    background: transparent;
+    color: #99887e;
+    border: none;
+    font-size: 25px;
+    padding: 0 4px;
+    cursor: pointer;
+}
+
+.reply-modal h2 {
+    margin: 12px 0 18px;
+    color: #352c27;
+    font-size: 23px;
+    font-weight: 800;
+    letter-spacing: -0.7px;
+}
+
+.reply-original {
+    background: #fff5ec;
+    border: 1px solid #f5e3d5;
+    border-radius: 12px;
+    padding: 15px;
+    margin-bottom: 20px;
+}
+
+.reply-type {
+    display: block;
+    color: #f47732;
+    font-size: 12px;
+    margin-bottom: 7px;
+}
+
+.reply-username {
+    color: #352c27;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.reply-content {
+    color: #79695f;
+    font-size: 13px;
+    line-height: 1.7;
+    margin: 8px 0 0;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.reply-modal label {
+    display: block;
+    color: #352c27;
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 9px;
+}
+
+.reply-modal textarea {
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 150px;
+    padding: 14px;
+    border: 1px solid #eee2d8;
+    border-radius: 12px;
+    background: #fffcfa;
+    color: #352c27;
+    font-family: inherit;
+    font-size: 14px;
+    line-height: 1.7;
+    resize: vertical;
+    outline: none;
+}
+
+.reply-modal textarea:focus {
+    border-color: #f47732;
+}
+
+.reply-count {
+    text-align: right;
+    color: #99887e;
+    font-size: 11px;
+    margin-top: 5px;
+}
+
+.reply-guide {
+    color: #99887e;
+    font-size: 11px;
+    line-height: 1.6;
+    margin: 16px 0;
+}
+
+.reply-modal-actions {
+    display: flex;
+    gap: 10px;
+}
+
+.reply-modal-actions button {
+    flex: 1;
+    border: none;
+    border-radius: 11px;
+    padding: 13px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.reply-cancel {
+    background: #f3ede6;
+    color: #79695f;
+}
+
+.reply-submit {
+    background: #f47732;
+    color: #ffffff;
+}
+
+.reply-submit:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
