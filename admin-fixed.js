@@ -972,10 +972,7 @@ console.log("ORANGE ADMIN 연결 코드 로드 완료");
 
             try {
                 if (action === "reply") {
-                    const answer = prompt(
-                        "답변 내용을 입력해 주세요.",
-                        item.answer || ""
-                    );
+                    const answer = await openInquiryReplyModal(item);
 
                     if (answer === null) return;
 
@@ -1022,3 +1019,148 @@ console.log("ORANGE ADMIN 연결 코드 로드 완료");
     );
 })();
 
+
+
+// ==========================
+// 관리자 문의 답변 팝업
+// ==========================
+
+function openInquiryReplyModal(item) {
+    return new Promise(resolve => {
+
+        const overlay = document.createElement("div");
+
+        overlay.className = "reply-modal-overlay";
+
+        overlay.innerHTML = `
+            <div class="reply-modal"
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="replyModalTitle">
+
+                <div class="reply-modal-top">
+                    <span>ORANGE ADMIN</span>
+                    <button type="button"
+                        class="reply-modal-close"
+                        aria-label="닫기">×</button>
+                </div>
+
+                <h2 id="replyModalTitle">
+                    문의 답변하기
+                </h2>
+
+                <div class="reply-original">
+                    <strong class="reply-type"></strong>
+                    <div class="reply-username"></div>
+                    <p class="reply-content"></p>
+                </div>
+
+                <label for="replyModalInput">
+                    답변 내용
+                </label>
+
+                <textarea
+                    id="replyModalInput"
+                    maxlength="2000"
+                    placeholder="답변 내용을 입력해 주세요."
+                    rows="6"></textarea>
+
+                <div class="reply-count">
+                    0 / 2000
+                </div>
+
+                <p class="reply-guide">
+                    등록된 답변은 이용자의 내 문의 내역에서
+                    확인할 수 있습니다.
+                </p>
+
+                <div class="reply-modal-actions">
+                    <button type="button"
+                        class="reply-cancel">
+                        취소
+                    </button>
+
+                    <button type="button"
+                        class="reply-submit">
+                        답변 등록
+                    </button>
+                </div>
+
+            </div>
+        `;
+
+        document.body.appendChild(overlay);
+
+        const input = overlay.querySelector("textarea");
+        const count = overlay.querySelector(".reply-count");
+        const submit = overlay.querySelector(".reply-submit");
+        const previousFocus = document.activeElement;
+        const previousOverflow = document.body.style.overflow;
+
+        document.body.style.overflow = "hidden";
+
+        overlay.querySelector(".reply-type").textContent =
+            item.type || "문의";
+
+        overlay.querySelector(".reply-username").textContent =
+            item.username
+                ? "@" + item.username.replace(/^@/, "")
+                : "X 아이디 미입력";
+
+        overlay.querySelector(".reply-content").textContent =
+            item.content || "";
+
+        input.value = item.answer || "";
+
+        function updateCount() {
+            count.textContent =
+                `${input.value.length} / 2000`;
+
+            submit.disabled = !input.value.trim();
+        }
+
+        function close(value) {
+            document.removeEventListener("keydown", handleKey);
+            overlay.remove();
+            document.body.style.overflow = previousOverflow;
+
+            if (previousFocus?.isConnected) {
+                previousFocus.focus();
+            }
+
+            resolve(value);
+        }
+
+        function handleKey(event) {
+            if (event.key === "Escape") {
+                close(null);
+            }
+        }
+
+        input.addEventListener("input", updateCount);
+
+        overlay.querySelector(".reply-modal-close")
+            .addEventListener("click", () => close(null));
+
+        overlay.querySelector(".reply-cancel")
+            .addEventListener("click", () => close(null));
+
+        submit.addEventListener("click", () => {
+            if (input.value.trim()) {
+                close(input.value.trim());
+            }
+        });
+
+        overlay.addEventListener("click", event => {
+            if (event.target === overlay) {
+                close(null);
+            }
+        });
+
+        document.addEventListener("keydown", handleKey);
+
+        updateCount();
+        input.focus();
+
+    });
+}
