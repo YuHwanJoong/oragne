@@ -484,9 +484,7 @@ function renderMember(member) {
 
             </div>
 
-            <p class="item-content">
-                ${escapeHTML(member.bio || "자기소개 없음")}
-            </p>
+            <p class="item-content">${escapeHTML((member.bio || "자기소개 없음").trim())}</p>
 
             <p class="item-meta">
                 등록일:
@@ -532,9 +530,7 @@ function renderPost(post) {
                 익명 게시글
             </div>
 
-            <p class="item-content">
-                ${escapeHTML(post.content)}
-            </p>
+            <p class="item-content">${escapeHTML((post.content || "").trim())}</p>
 
             <p class="item-meta">
                 ${escapeHTML(formatDate(post.createdAt))}
@@ -581,9 +577,7 @@ function renderComment(comment) {
                 )}
             </p>
 
-            <p class="item-content">
-                ${escapeHTML(comment.content)}
-            </p>
+            <p class="item-content">${escapeHTML((comment.content || "").trim())}</p>
 
             <p class="item-meta">
                 ${escapeHTML(formatDate(comment.createdAt))}
