@@ -391,7 +391,7 @@ function renderFilters() {
     );
 
     $("customFilterTitle").textContent =
-        `오렌지들이 추가한 태그 (${customTags.length})`;
+        `그 외 해시태그 (${customTags.length})`;
 
     renderCustomFilters();
 
