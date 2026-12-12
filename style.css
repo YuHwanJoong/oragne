@@ -1621,3 +1621,277 @@ body.sheet-open {
     }
 
 }
+
+/* ==========================
+   ORANGE 공지 팝업
+   ========================== */
+
+.notice-overlay[hidden] {
+    display: none !important;
+}
+
+.notice-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 20px;
+
+    background: rgba(48, 34, 23, 0.42);
+    backdrop-filter: blur(3px);
+    -webkit-backdrop-filter: blur(3px);
+}
+
+.notice-popup {
+    position: relative;
+
+    width: 100%;
+    max-width: 380px;
+    max-height: 90dvh;
+    overflow-y: auto;
+
+    padding: 28px 24px 18px;
+
+    background: #ffffff;
+    border: 1px solid #f1e3d7;
+    border-radius: 25px;
+
+    box-shadow: 0 15px 60px rgba(70, 40, 20, 0.15);
+
+    text-align: center;
+    box-sizing: border-box;
+
+    animation: noticeAppear .25s ease;
+}
+
+@keyframes noticeAppear {
+    from {
+        opacity: 0;
+        transform: translateY(15px) scale(.97);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+.notice-close {
+    position: absolute;
+    top: 12px;
+    right: 14px;
+
+    width: 32px;
+    height: 32px;
+
+    border: none;
+    background: transparent;
+    color: #ad9a8b;
+
+    font-size: 25px;
+    cursor: pointer;
+}
+
+.notice-orange {
+    width: 70px;
+    height: 70px;
+    margin: 0 auto 10px;
+}
+
+.notice-orange svg {
+    width: 100%;
+    height: 100%;
+}
+
+.notice-eyebrow {
+    color: #f47732;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1.6px;
+}
+
+.notice-popup h2 {
+    color: #49372d;
+    font-size: 22px;
+    font-weight: 800;
+
+    margin: 9px 0 18px;
+    letter-spacing: -.7px;
+}
+
+.notice-content {
+    color: #79695f;
+    font-size: 13px;
+    line-height: 1.8;
+
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+}
+
+.notice-content p {
+    margin: 0 0 12px;
+}
+
+.notice-tip {
+    background: #fff3e9;
+    color: #b98159;
+
+    padding: 13px 10px;
+    margin: 16px 0;
+
+    border-radius: 12px;
+
+    font-size: 11px;
+    line-height: 1.7;
+}
+
+.notice-contact {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+
+    padding: 14px 12px;
+    border-radius: 12px;
+
+    background: #f47732;
+    color: #ffffff !important;
+
+    font-size: 13px;
+    font-weight: 700;
+    text-align: center;
+    text-decoration: none;
+
+    cursor: pointer;
+    transition: background .2s;
+}
+
+.notice-contact:hover {
+    background: #e96a27;
+}
+
+.notice-bottom {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 8px;
+
+    margin-top: 18px;
+    padding-top: 15px;
+
+    border-top: 1px solid #f0e6de;
+}
+
+.notice-checkbox {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+
+    margin: 0;
+
+    color: #a18d7e;
+    font-size: 11px;
+    font-weight: 400;
+
+    cursor: pointer;
+}
+
+.notice-checkbox input {
+    width: 15px;
+    height: 15px;
+    margin: 0;
+    padding: 0;
+
+    accent-color: #f47732;
+    cursor: pointer;
+}
+
+#noticeDismiss {
+    border: none;
+    background: transparent;
+
+    padding: 4px 8px;
+
+    color: #998477;
+    font-family: inherit;
+    font-size: 12px;
+
+    cursor: pointer;
+}
+
+body.notice-open {
+    overflow: hidden;
+}
+
+
+/* 사이트 하단 문의 링크 */
+
+.orange-contact-footer {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    gap: 9px;
+    margin: 12px 0;
+
+    font-size: 11px;
+    color: #c4ad9c;
+}
+
+.orange-contact-footer a,
+.orange-contact-footer button {
+    border: none;
+    background: transparent;
+
+    padding: 0;
+
+    color: #e58a55;
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 600;
+    text-decoration: none;
+
+    cursor: pointer;
+}
+
+.orange-contact-footer a:hover,
+.orange-contact-footer button:hover {
+    text-decoration: underline;
+}
+
+
+/* 모바일 화면 */
+
+@media (max-width: 480px) {
+
+    .notice-overlay {
+        padding: 18px;
+    }
+
+    .notice-popup {
+        max-width: 340px;
+        padding: 25px 20px 17px;
+        border-radius: 22px;
+    }
+
+    .notice-popup h2 {
+        font-size: 21px;
+    }
+
+    .notice-content {
+        font-size: 12px;
+    }
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .notice-popup {
+        animation: none;
+    }
+
+}
