@@ -390,6 +390,43 @@ footer * {
 footer {
     letter-spacing: -0.3px;
 }
+        
+/* 문의 페이지 하단 디자인 */
+
+.contact-footer {
+    width: 100%;
+    padding: 40px 20px 30px;
+    text-align: center;
+    background: transparent;
+    border: none;
+    font-family: 'Pretendard', sans-serif;
+}
+
+.contact-footer-logo {
+    color: #f47732;
+    font-size: 20px;
+    font-weight: 900;
+    letter-spacing: -0.5px;
+    line-height: 1.4;
+    margin-bottom: 10px;
+}
+
+.contact-footer-notice {
+    color: #99887e;
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 1.6;
+    margin: 0 0 18px;
+    word-break: keep-all;
+}
+
+.contact-footer-copy {
+    color: #99887e;
+    font-size: 12px;
+    font-weight: 400;
+    margin: 0;
+}
+
     </style>
 
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css">
@@ -522,12 +559,17 @@ footer {
 
 </main>
 
-<footer>
 
-    <strong>ORANGE</strong>
+<footer class="contact-footer">
+    <div class="contact-footer-logo">ORANGE</div>
 
-    <p>© 2027 ORANGE</p>
+    <p class="contact-footer-notice">
+        욕설 및 비방, 선수와 팬에 대한 공격을 금지합니다.
+    </p>
 
+    <p class="contact-footer-copy">
+        © 2027 ORANGE
+    </p>
 </footer>
 
 <script type="module">
