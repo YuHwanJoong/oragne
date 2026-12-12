@@ -296,3 +296,104 @@ footer a {
         font-size: 22px;
     }
 }
+
+/* ==========================
+   관리자 비공개 문의함
+   ========================== */
+
+.admin-inquiry-wrapper {
+    margin-bottom: 20px;
+}
+
+.admin-inquiry-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    width: 100%;
+    padding: 15px;
+
+    border: 1px solid #efd9c8;
+    border-radius: 13px;
+
+    background: #fff0e4;
+    color: #f47732;
+
+    margin-bottom: 12px;
+}
+
+#pendingInquiryCount {
+    background: white;
+    border-radius: 20px;
+    padding: 5px 10px;
+    font-size: 11px;
+}
+
+.inquiry-filter {
+    margin: 12px 0;
+}
+
+.inquiry-filter select {
+    width: 100%;
+    border: 1px solid #eee2d8;
+    border-radius: 10px;
+    background: #fffcfa;
+    color: #79695f;
+    padding: 11px;
+    font: inherit;
+}
+
+.inquiry-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.inquiry-card-header strong {
+    font-size: 13px;
+}
+
+.inquiry-status {
+    font-size: 10px;
+    background: #f5eee8;
+    color: #99887e;
+    padding: 5px 9px;
+    border-radius: 20px;
+    flex-shrink: 0;
+}
+
+.inquiry-status.pending {
+    background: #fff0e4;
+    color: #f47732;
+}
+
+.inquiry-status.answered,
+.inquiry-status.done {
+    background: #edf3e9;
+    color: #718b64;
+}
+
+.admin-answer-box {
+    background: #fff3e9;
+    padding: 12px;
+    border-radius: 10px;
+    margin-top: 10px;
+}
+
+.admin-answer-box strong {
+    color: #f47732;
+    font-size: 11px;
+}
+
+.admin-answer-box p {
+    margin: 7px 0 0;
+    font-size: 12px;
+    line-height: 1.7;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.admin-inquiry-wrapper .item-actions {
+    flex-wrap: wrap;
+}
