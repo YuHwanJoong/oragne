@@ -38,7 +38,7 @@ const db = getFirestore(app);
 
 // 관리자 UID
 // 아래 부분은 Firebase에서 관리자 계정을 만든 후 변경
-const ADMIN_UID = "여기에_관리자_UID_입력";
+const ADMIN_UID = "E4ss1RsBJjYWBuZspWF6KIukrth2";
 
 
 const $ = id => document.getElementById(id);
@@ -692,4 +692,4 @@ $("dataList").addEventListener("click", async event => {
 
 });
 
-const ADMIN_UID = "E4ss1RsBJjYWBuZspWF6KIukrth2";
+
