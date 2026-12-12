@@ -1438,3 +1438,186 @@ body.sheet-open {
     color: #f47732;
     font-weight: 800;
 }
+
+/* ==========================
+   사용자 추가 태그
+   ========================== */
+
+.custom-filter-section {
+    width: 100%;
+    margin: 12px 0 18px;
+}
+
+.custom-filter-section[hidden],
+.custom-filter-body[hidden],
+.custom-filter-empty[hidden] {
+    display: none !important;
+}
+
+.custom-filter-toggle {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+
+    padding: 12px 15px;
+
+    border: 1px solid #efdfd2;
+    border-radius: 12px;
+
+    background: #f8eee5;
+    color: #998477;
+
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+
+    cursor: pointer;
+    transition: .2s;
+}
+
+.custom-filter-toggle:hover {
+    background: #f7e8db;
+    color: #f47732;
+}
+
+.custom-filter-arrow {
+    width: 16px;
+    height: 16px;
+
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+
+    flex-shrink: 0;
+    transition: transform .2s;
+}
+
+.custom-filter-toggle[aria-expanded="true"]
+.custom-filter-arrow {
+    transform: rotate(180deg);
+}
+
+.custom-filter-body {
+    padding: 12px 0 0;
+}
+
+.custom-filter-search {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    background: #ffffff;
+
+    border: 1px solid #eaded4;
+    border-radius: 12px;
+
+    padding: 0 12px;
+    margin-bottom: 12px;
+}
+
+.custom-filter-search:focus-within {
+    border-color: #f47732;
+}
+
+.custom-filter-search svg {
+    width: 16px;
+    height: 16px;
+
+    fill: none;
+    stroke: #b09d8e;
+    stroke-width: 1.7;
+    stroke-linecap: round;
+
+    flex-shrink: 0;
+}
+
+.custom-filter-search input {
+    width: 100%;
+    min-width: 0;
+
+    border: none;
+    outline: none;
+    box-shadow: none;
+
+    background: transparent;
+    padding: 11px 0;
+
+    font-family: inherit;
+    font-size: 12px;
+    color: #49372d;
+}
+
+.custom-filter-search input:focus {
+    border: none;
+    outline: none;
+    box-shadow: none;
+}
+
+.custom-filter-search input::placeholder {
+    color: #baa89a;
+}
+
+#customFilters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+
+    max-height: 170px;
+    overflow-y: auto;
+
+    padding: 2px 2px 5px;
+    align-content: flex-start;
+
+    scrollbar-width: thin;
+    scrollbar-color: #e6cdbb transparent;
+}
+
+#customFilters .tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+
+    max-width: 100%;
+    overflow-wrap: anywhere;
+
+    background: #ffffff;
+}
+
+#customFilters .tag.active {
+    background: #fff0e4;
+    color: #f47732;
+    border-color: #ffb98f;
+}
+
+.custom-tag-count {
+    color: #baa89a;
+    font-size: 10px;
+    white-space: nowrap;
+}
+
+#customFilters .tag.active .custom-tag-count {
+    color: #f47732;
+}
+
+.custom-filter-empty {
+    color: #b09d8e;
+    font-size: 12px;
+    text-align: center;
+    margin: 16px 0 8px;
+}
+
+@media (max-width: 480px) {
+
+    .custom-filter-toggle {
+        padding: 11px 12px;
+    }
+
+    #customFilters {
+        max-height: 150px;
+    }
+
+}
