@@ -116,7 +116,7 @@ $("loginForm").addEventListener("submit", async event => {
 
     try {
 
-        await setPersistence(auth, inMemoryPersistence);
+        await setPersistence(auth, browserSessionPersistence);
 
         const result = await signInWithEmailAndPassword(
             auth,
