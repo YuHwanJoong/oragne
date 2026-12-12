@@ -1433,3 +1433,8 @@ body.sheet-open {
     border-color: var(--orange);
     box-shadow: inset 0 0 0 3px #ffffff;
 }
+/* 게시글 작성자 댓글 강조 */
+.talk-author.is-author {
+    color: #f47732;
+    font-weight: 800;
+}
