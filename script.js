@@ -385,28 +385,6 @@ $("drawCard").addEventListener("click", event => {
 
 });
 
-// X에 결과 공유
-$("shareBtn").addEventListener("click", () => {
-
-    if (!currentMember) return;
-
-    const text =
-        `ORANGE에서 오늘의 트친을 뽑았어요!\n` +
-        `@${currentMember.username}\n\n` +
-        `#ORANGE #HLE #트친소`;
-
-    const url =
-        "https://twitter.com/intent/tweet?text=" +
-        encodeURIComponent(text);
-
-    window.open(
-        url,
-        "_blank",
-        "noopener,noreferrer"
-    );
-
-});
-
 
 // ===========================
 // 트친소 등록 태그
@@ -1072,13 +1050,18 @@ $("postForm").addEventListener("submit", async event => {
  });
 });
 
+
 // ===========================
 // 댓글 화면
 // ===========================
 
 function renderComments(post) {
 
-    const comments = post.comments || [];
+    const comments = [...(post.comments || [])].sort(
+        (a, b) =>
+            (a.date - b.date) ||
+            a.id.localeCompare(b.id)
+    );
 
     if (comments.length === 0) {
 
@@ -1090,45 +1073,90 @@ function renderComments(post) {
 
     }
 
-    return comments.map(comment => `
+    // 게시글별 익명 번호 부여
+    const anonymousNumbers = new Map();
 
-        <div class="talk-comment">
+    let nextNumber = 1;
 
-            <div class="talk-profile">
+    comments.forEach(comment => {
 
-                ${orangeAvatar()}
+        const owner = comment.ownerId || comment.id;
 
-                <span class="talk-author">
-                    익명 오렌지
-                </span>
+        // 게시글 작성자는 번호 부여 제외
+        if (
+            comment.ownerId &&
+            comment.ownerId === post.ownerId
+        ) return;
 
-                <span class="talk-time"
-                    data-time="${new Date(comment.date).getTime()}">
+        // 처음 댓글을 작성한 순서대로 번호 부여
+        if (!anonymousNumbers.has(owner)) {
 
-                    ${relativeTime(comment.date)}
+            anonymousNumbers.set(owner, nextNumber);
 
-                </span>
+            nextNumber++;
 
-                <button type="button"
-                    class="talk-action talk-delete"
-                    data-action="delete-comment" ${comment.ownerId === uid ? "" : "hidden"}
-                    data-comment-id="${escapeHTML(comment.id)}">
+        }
 
-                    ${trashIcon()}
+    });
 
-                    삭제
+    return comments.map(comment => {
 
-                </button>
+        const isAuthor = Boolean(
+            comment.ownerId &&
+            comment.ownerId === post.ownerId
+        );
+
+        const owner = comment.ownerId || comment.id;
+
+        const nickname = isAuthor
+            ? "작성자 오렌지"
+            : `익명 오렌지 ${anonymousNumbers.get(owner)}`;
+
+        return `
+
+            <div class="talk-comment">
+
+                <div class="talk-profile">
+
+                    ${orangeAvatar()}
+
+                    <span class="talk-author ${isAuthor ? "is-author" : ""}">
+                        ${nickname}
+                    </span>
+
+                    <span class="talk-time"
+                        data-time="${new Date(comment.date).getTime()}">
+
+                        ${relativeTime(comment.date)}
+
+                    </span>
+
+                    <button type="button"
+                        class="talk-action talk-delete"
+                        data-action="delete-comment"
+                        ${comment.ownerId === uid ? "" : "hidden"}
+                        data-comment-id="${escapeHTML(comment.id)}">
+
+                        ${trashIcon()}
+
+                        삭제
+
+                    </button>
+
+                </div>
+
+                <p class="talk-content">
+                    ${escapeHTML(comment.content)}
+                </p>
 
             </div>
 
-            <p class="talk-content">${escapeHTML(comment.content)}</p>
+        `;
 
-        </div>
-
-    `).join("");
+    }).join("");
 
 }
+
 
 
 // ===========================
