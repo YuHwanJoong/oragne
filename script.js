@@ -1899,3 +1899,227 @@ document.addEventListener("click", event => {
     }
 
 });
+
+// ===========================
+// ORANGE 공지 팝업
+// ===========================
+
+(() => {
+
+    // 수지님의 푸슝 주소 입력
+    const PUSHONG_URL = "https://pushoong.com/ask/9666924025";
+
+    // 새로운 공지 작성 시 버전 변경
+    const NOTICE_KEY = "orange_notice_v1";
+
+    const overlay = document.getElementById("noticeOverlay");
+    const closeButton = document.getElementById("noticeClose");
+    const dismissButton = document.getElementById("noticeDismiss");
+    const hideToday = document.getElementById("noticeHideToday");
+    const reopenButton = document.getElementById("noticeReopen");
+
+    let previousNoticeFocus = null;
+
+    if (!overlay) return;
+
+
+    // 한국 날짜 가져오기
+
+    function getToday() {
+
+        return new Intl.DateTimeFormat("en-CA", {
+
+            timeZone: "Asia/Seoul",
+
+            year: "numeric",
+            month: "2-digit",
+            day: "2-digit"
+
+        }).format(new Date());
+
+    }
+
+
+    // 푸슝 링크 연결
+
+    document.querySelectorAll("[data-pushong-link]")
+        .forEach(link => {
+
+            if (
+                PUSHONG_URL.startsWith("https://")
+            ) {
+
+                link.href = PUSHONG_URL;
+
+            } else {
+
+                link.setAttribute("aria-disabled", "true");
+
+                link.addEventListener("click", event => {
+
+                    event.preventDefault();
+
+                    alert("문의 창구 준비 중입니다.");
+
+                });
+
+            }
+
+        });
+
+
+    // 팝업 열기
+
+    function openNotice() {
+
+        previousNoticeFocus = document.activeElement;
+
+        hideToday.checked = false;
+
+        overlay.hidden = false;
+
+        document.body.classList.add("notice-open");
+
+        closeButton.focus();
+
+    }
+
+
+    // 팝업 닫기
+
+    function closeNotice() {
+
+        if (hideToday.checked) {
+
+            try {
+
+                localStorage.setItem(
+                    NOTICE_KEY,
+                    getToday()
+                );
+
+            } catch (error) {
+
+                console.warn("공지 설정 저장 불가", error);
+
+            }
+
+        }
+
+        overlay.hidden = true;
+
+        document.body.classList.remove("notice-open");
+
+        if (previousNoticeFocus?.isConnected) {
+
+            previousNoticeFocus.focus();
+
+        }
+
+    }
+
+
+    // X 버튼
+
+    closeButton.addEventListener(
+        "click",
+        closeNotice
+    );
+
+
+    // 하단 닫기 버튼
+
+    dismissButton.addEventListener(
+        "click",
+        closeNotice
+    );
+
+
+    // 공지사항 다시 열기
+
+    reopenButton?.addEventListener(
+        "click",
+        openNotice
+    );
+
+
+    // 팝업 바깥 영역 클릭
+
+    overlay.addEventListener("click", event => {
+
+        if (event.target === overlay) {
+
+            closeNotice();
+
+        }
+
+    });
+
+
+    // 키보드 조작
+
+    document.addEventListener("keydown", event => {
+
+        if (overlay.hidden) return;
+
+        if (event.key === "Escape") {
+
+            closeNotice();
+
+        }
+
+        if (event.key === "Tab") {
+
+            const elements = [
+                ...overlay.querySelectorAll(
+                    "button, input, a[href]"
+                )
+            ].filter(element => !element.disabled);
+
+            const first = elements[0];
+            const last = elements[elements.length - 1];
+
+            if (
+                event.shiftKey &&
+                document.activeElement === first
+            ) {
+
+                event.preventDefault();
+                last.focus();
+
+            } else if (
+                !event.shiftKey &&
+                document.activeElement === last
+            ) {
+
+                event.preventDefault();
+                first.focus();
+
+            }
+
+        }
+
+    });
+
+
+    // 최초 접속 시 팝업 표시
+
+    let savedDate = null;
+
+    try {
+
+        savedDate = localStorage.getItem(NOTICE_KEY);
+
+    } catch (error) {
+
+        console.warn("공지 설정 확인 불가", error);
+
+    }
+
+    if (savedDate !== getToday()) {
+
+        openNotice();
+
+    }
+
+})();
