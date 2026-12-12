@@ -651,6 +651,10 @@ footer span {
 
 .sheet-close::before {
     content: "×";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, calc(-50% - 2px));
     font-size: 22px;
     line-height: 1;
     font-weight: 400;
