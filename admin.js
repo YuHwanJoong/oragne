@@ -691,3 +691,5 @@ $("dataList").addEventListener("click", async event => {
     }
 
 });
+
+const ADMIN_UID = "여기에_관리자_UID_입력";
