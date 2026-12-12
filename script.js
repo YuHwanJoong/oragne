@@ -1907,10 +1907,11 @@ document.addEventListener("click", event => {
 (() => {
 
     // 수지님의 푸슝 주소 입력
-    const PUSHONG_URL = "https://pushoong.com/ask/9666924025";
+    const PUSHONG_URL =
+    "https://yuhwanjoong.github.io/oragne/contact.html";
 
     // 새로운 공지 작성 시 버전 변경
-    const NOTICE_KEY = "orange_notice_v1";
+    const NOTICE_KEY = "orange_notice_v2";
 
     const overlay = document.getElementById("noticeOverlay");
     const closeButton = document.getElementById("noticeClose");
