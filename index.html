@@ -61,6 +61,56 @@
                     <span>취향별 뽑기</span>
                 </div>
                 <div id="filters" class="tags"></div>
+
+                <!-- 사용자 추가 태그 -->
+<div id="customFilterSection" class="custom-filter-section" hidden>
+
+    <button type="button"
+        id="customFilterToggle"
+        class="custom-filter-toggle"
+        aria-expanded="false">
+
+        <span id="customFilterTitle">
+            오렌지들이 추가한 태그
+        </span>
+
+        <svg viewBox="0 0 24 24"
+            class="custom-filter-arrow"
+            aria-hidden="true">
+            <path d="M6 9l6 6 6-6"/>
+        </svg>
+
+    </button>
+
+    <div id="customFilterBody"
+        class="custom-filter-body" hidden>
+
+        <div class="custom-filter-search">
+
+            <svg viewBox="0 0 24 24"
+                aria-hidden="true">
+                <circle cx="11" cy="11" r="7"/>
+                <path d="m16 16 4 4"/>
+            </svg>
+
+            <input type="search"
+                id="customFilterSearch"
+                placeholder="취향 태그 검색하기"
+                aria-label="추가 태그 검색"
+                autocomplete="off">
+
+        </div>
+
+        <div id="customFilters" class="tags"></div>
+
+        <p id="customFilterEmpty"
+            class="custom-filter-empty" hidden>
+            검색 결과가 없어요.
+        </p>
+
+    </div>
+
+</div>
             </div>
 
             <div id="drawCard" class="draw-card">
