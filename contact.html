@@ -14,6 +14,7 @@
         href="./favicon.png">
 
     <style>
+        @import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css');
 
         :root {
             --orange: #f47732;
@@ -36,10 +37,8 @@
             background: var(--background);
             color: var(--text);
 
-            font-family: -apple-system,
-                BlinkMacSystemFont,
-                "Apple SD Gothic Neo",
-                "Malgun Gothic", sans-serif;
+            font-family: 'Pretendard', -apple-system,
+                BlinkMacSystemFont, sans-serif;
 
             font-size: 14px;
         }
@@ -344,6 +343,23 @@
             color: var(--orange);
             font-size: 15px;
         }
+        /* 기존 ORANGE 글씨체 통일 */
+button, input, textarea, select {
+    font-family: inherit;
+}
+
+body {
+    -webkit-font-smoothing: antialiased;
+}
+
+h1 {
+    font-weight: 800;
+}
+
+.logo {
+    font-weight: 900;
+    letter-spacing: -1.5px;
+}
 
     </style>
 
