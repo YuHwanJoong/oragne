@@ -5,7 +5,7 @@ import { initializeApp } from
 import {
     getAuth,
     setPersistence,
-    inMemoryPersistence,
+    browserSessionPersistence,
     signInWithEmailAndPassword,
     onAuthStateChanged,
     signOut
