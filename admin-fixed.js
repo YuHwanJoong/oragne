@@ -753,3 +753,272 @@ $("dataList").addEventListener("click", async event => {
 });
 
 console.log("ORANGE ADMIN 연결 코드 로드 완료");
+
+
+// ==========================
+// ORANGE 관리자 문의함
+// ==========================
+
+(() => {
+    let inquiries = [];
+    let unsubscribe = null;
+
+    const wrapper = document.createElement("div");
+    wrapper.className = "admin-inquiry-wrapper";
+
+    wrapper.innerHTML = `
+        <button type="button"
+            id="inquiryToggle"
+            class="admin-inquiry-toggle">
+            <span>비공개 문의함</span>
+            <span id="pendingInquiryCount">0건</span>
+        </button>
+
+        <section id="inquiryPanel" class="panel" hidden>
+            <h2>비공개 문의함</h2>
+            <p class="description">
+                이용자가 남긴 문의를 확인하고 답변할 수 있습니다.
+            </p>
+
+            <div class="inquiry-filter">
+                <select id="inquiryStatusFilter">
+                    <option value="all">전체 문의</option>
+                    <option value="pending">답변 대기</option>
+                    <option value="answered">답변 완료</option>
+                    <option value="done">처리 완료</option>
+                </select>
+            </div>
+
+            <input id="inquirySearch"
+                type="search"
+                placeholder="X 아이디 또는 문의 내용 검색">
+
+            <div id="inquiryList"></div>
+        </section>
+    `;
+
+    $("adminSection").querySelector(".stats").after(wrapper);
+
+    $("inquiryToggle").addEventListener("click", () => {
+        $("inquiryPanel").hidden =
+            !$("inquiryPanel").hidden;
+    });
+
+    function renderInquiries() {
+        if (!isAdmin()) return;
+
+        const pending = inquiries.filter(
+            item => item.status === "pending"
+        ).length;
+
+        $("pendingInquiryCount").textContent =
+            `답변 대기 ${pending}건`;
+
+        const filter = $("inquiryStatusFilter").value;
+
+        const search = $("inquirySearch")
+            .value.trim().toLowerCase();
+
+        const labels = {
+            pending: "답변 대기",
+            answered: "답변 완료",
+            done: "처리 완료"
+        };
+
+        const filtered = inquiries.filter(item => {
+            const matchStatus =
+                filter === "all" ||
+                item.status === filter;
+
+            const matchSearch =
+                `${item.username || ""} ${item.content || ""}`
+                    .toLowerCase()
+                    .includes(search.replace(/^@/, ""));
+
+            return matchStatus && matchSearch;
+        });
+
+        $("inquiryList").innerHTML =
+            filtered.map(item => `
+                <article class="data-item">
+
+                    <div class="inquiry-card-header">
+                        <strong>
+                            ${escapeHTML(item.type)}
+                        </strong>
+
+                        <span class="inquiry-status">
+                            ${escapeHTML(labels[item.status] || "답변 대기")}
+                        </span>
+                    </div>
+
+                    <p class="item-meta">
+                        ${item.username
+                            ? "@" + escapeHTML(item.username.replace(/^@/, ""))
+                            : "X 아이디 미입력"}
+                    </p>
+
+                    <p class="item-content">${escapeHTML(item.content)}</p>
+
+                    <p class="item-meta">
+                        접수일: ${escapeHTML(formatDate(item.createdAt))}
+                    </p>
+
+                    ${item.answer ? `
+                        <div class="admin-answer-box">
+                            <strong>관리자 답변</strong>
+                            <p>${escapeHTML(item.answer)}</p>
+                        </div>
+                    ` : ""}
+
+                    <div class="item-actions">
+
+                        <button class="secondary"
+                            data-inquiry-action="reply"
+                            data-id="${escapeHTML(item.id)}">
+                            ${item.answer ? "답변 수정" : "답변하기"}
+                        </button>
+
+                        <button class="secondary"
+                            data-inquiry-action="done"
+                            data-id="${escapeHTML(item.id)}">
+                            처리 완료
+                        </button>
+
+                        <button class="danger"
+                            data-inquiry-action="delete"
+                            data-id="${escapeHTML(item.id)}">
+                            삭제
+                        </button>
+
+                    </div>
+                </article>
+            `).join("") ||
+            '<p class="empty">등록된 문의가 없습니다.</p>';
+    }
+
+    $("inquiryStatusFilter").addEventListener(
+        "change", renderInquiries
+    );
+
+    $("inquirySearch").addEventListener(
+        "input", renderInquiries
+    );
+
+    onAuthStateChanged(auth, user => {
+        if (unsubscribe) {
+            unsubscribe();
+            unsubscribe = null;
+        }
+
+        inquiries = [];
+
+        $("inquiryList").replaceChildren();
+        $("inquiryPanel").hidden = true;
+        $("pendingInquiryCount").textContent = "0건";
+
+        if (!user || user.uid !== ADMIN_UID) return;
+
+        unsubscribe = onSnapshot(
+            collection(db, "inquiries"),
+
+            snapshot => {
+                if (!isAdmin()) return;
+
+                inquiries = snapshot.docs.map(item => ({
+                    ...item.data(),
+                    id: item.id
+                }));
+
+                inquiries.sort((a, b) =>
+                    timestamp(b.createdAt) -
+                    timestamp(a.createdAt)
+                );
+
+                renderInquiries();
+            },
+
+            error => {
+                console.error(error);
+
+                $("pendingInquiryCount").textContent =
+                    "연결 실패";
+
+                $("inquiryList").textContent =
+                    "문의함 오류: " + error.code;
+            }
+        );
+    });
+
+    $("inquiryList").addEventListener(
+        "click", async event => {
+
+            const button = event.target.closest(
+                "[data-inquiry-action]"
+            );
+
+            if (!button || !isAdmin()) return;
+
+            const item = inquiries.find(
+                inquiry => inquiry.id === button.dataset.id
+            );
+
+            if (!item) return;
+
+            const ref = doc(db, "inquiries", item.id);
+            const action = button.dataset.inquiryAction;
+
+            button.disabled = true;
+
+            try {
+                if (action === "reply") {
+                    const answer = prompt(
+                        "답변 내용을 입력해 주세요.",
+                        item.answer || ""
+                    );
+
+                    if (answer === null) return;
+
+                    if (!answer.trim() ||
+                        answer.trim().length > 2000) {
+                        alert("답변은 1~2000자로 작성해 주세요.");
+                        return;
+                    }
+
+                    await updateDoc(ref, {
+                        answer: answer.trim(),
+                        status: item.status === "done"
+                            ? "done" : "answered",
+                        updatedAt: serverTimestamp()
+                    });
+
+                    alert("답변이 등록되었습니다.");
+                }
+
+                if (action === "done") {
+                    if (!confirm("처리 완료하시겠습니까?")) return;
+
+                    await updateDoc(ref, {
+                        status: "done",
+                        updatedAt: serverTimestamp()
+                    });
+                }
+
+                if (action === "delete") {
+                    if (!confirm(
+                        "문의를 삭제하시겠습니까?\n이용자의 문의 내역에서도 삭제됩니다."
+                    )) return;
+
+                    await deleteDoc(ref);
+                }
+
+            } catch (error) {
+                console.error(error);
+                alert("처리 실패: " + error.code);
+            } finally {
+                button.disabled = false;
+            }
+        }
+    );
+})();
+
